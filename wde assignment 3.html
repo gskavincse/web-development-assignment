@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NK E-Commerce Portal — 500 Products</title>
+<style>
+:root{
+  --neon:#00e6ff; --mag:#ff00cc; --bg1:#041025; --gold:#ffd54a; --fg:#fff;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Poppins, Inter, system-ui, sans-serif;
+  background:linear-gradient(120deg,#071428,#1b1636 40%, #0b2a3a);
+  color:var(--fg);
+  -webkit-font-smoothing:antialiased;
+  scroll-behavior:smooth;
+}
+
+/* Header */
+.header{
+  position:sticky; top:0; z-index:999;
+  background:rgba(0,0,0,0.6); backdrop-filter:blur(6px);
+  border-bottom:2px solid rgba(255,255,255,0.03);
+  padding:12px 8px;
+}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px}
+.logo{font-weight:800;color:var(--neon);font-size:1.15rem;text-shadow:0 0 12px var(--neon)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nav button{background:transparent;border:2px solid rgba(255,255,255,0.06);color:var(--fg);padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:700}
+.nav button:hover{background:linear-gradient(90deg,var(--neon),var(--mag));color:#001;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+
+/* Hero */
+.hero{max-width:1200px;margin:18px auto;padding:28px 16px;text-align:center}
+h1{margin:0;font-size:2rem;color:var(--neon);text-shadow:0 0 12px var(--neon),0 0 22px var(--mag)}
+.lead{color:rgba(255,255,255,0.85);margin-top:8px}
+
+/* category nav (small buttons) */
+.cat-nav{max-width:1200px;margin:10px auto;padding:8px;display:flex;gap:10px;overflow:auto}
+
+/* main content (categories) */
+.container{max-width:1200px;margin:14px auto;padding:0 12px}
+.category-section{margin:28px 0;padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.25));box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+.category-section h2{margin:0 0 12px;color:var(--gold);text-align:center;text-shadow:0 0 10px var(--neon)}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:14px}
+
+/* product card */
+.card{background:rgba(255,255,255,0.03);border-radius:10px;padding:10px;text-align:center;transition:transform .25s,box-shadow .25s;box-shadow:0 8px 18px rgba(0,0,0,0.6)}
+.card:hover{transform:translateY(-8px);box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 30px rgba(0,230,255,0.05)}
+.card img{width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:10px}
+.card h3{font-size:15px;margin:6px 0;color:var(--neon)}
+.card .price{font-weight:800;color:var(--gold);margin-bottom:8px}
+.card .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+.btn-buy{background:linear-gradient(90deg,var(--neon),var(--mag));color:#001}
+.btn-add{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--fg)}
+
+/* modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;z-index:2000}
+.modal.open{display:flex}
+.modal-card{background:linear-gradient(180deg, #071428, #0e1722);padding:18px;border-radius:12px;width:420px;max-width:94%;color:var(--fg);position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.7)}
+.modal-card img{width:100%;height:200px;object-fit:cover;border-radius:8px;margin-bottom:10px}
+.modal-close{position:absolute;top:8px;right:12px;background:transparent;border:none;color:var(--mag);font-size:20px;cursor:pointer}
+
+/* payment form */
+.payment-form label{display:block;margin-top:10px;font-weight:700}
+.payment-form input,.payment-form textarea,.payment-form select{width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:var(--fg)}
+.payment-form textarea{height:70px;resize:none}
+.payment-form .row{display:flex;gap:8px}
+.payment-form button{margin-top:12px;padding:10px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--neon),var(--mag));color:#001;font-weight:800;cursor:pointer;}
+
+/* footer */
+footer{max-width:1200px;margin:18px auto;padding:18px;text-align:center;color:rgba(255,255,255,0.85)}
+
+/* toast */
+#toast{position:fixed;right:18px;bottom:18px;background:rgba(0,0,0,0.8);padding:10px 14px;border-radius:8px;opacity:0;transform:translateY(16px);transition:all .3s;z-index:9999}
+#toast.show{opacity:1;transform:translateY(0)}
+/* responsive */
+@media (max-width:720px){ .modal-card img{height:160px} .card img{height:130px} .products-grid{gap:10px} }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">NK E-Commerce Portal</div>
+    <div class="nav" id="topNav"></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner" style="max-width:1200px;margin:0 auto;padding:0 12px;text-align:center">
+    <h1>Shop 500+ items — NK E-Commerce Portal</h1>
+    <div class="lead">Products grouped by category. Click Buy → Fill payment (demo). Images use reliable Picsum placeholders.</div>
+  </div>
+</div>
+
+<!-- CATEGORY NAV -->
+<div class="cat-nav" style="max-width:1200px;margin:0 auto;padding:0 12px" id="categoryButtons"></div>
+
+<!-- MAIN -->
+<div class="container" id="mainContainer">
+  <!-- category sections will be injected here -->
+</div>
+
+<!-- BUY + PAYMENT MODAL -->
+<div id="buyModal" class="modal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="modal-close" id="closeModal">&times;</button>
+    <img id="modalImg" src="" alt="product image">
+    <h3 id="modalTitle"></h3>
+    <div id="modalPrice" style="font-weight:800;color:var(--gold);margin-bottom:6px"></div>
+    <p id="modalDesc" style="opacity:0.85">Fill payment details below to simulate a purchase (demo only — no real payment).</p>
+
+    <form id="paymentForm" class="payment-form">
+      <label for="custName">Full name</label>
+      <input id="custName" required>
+
+      <label for="custEmail">Email</label>
+      <input id="custEmail" type="email" required>
+
+      <label for="custAddress">Address</label>
+      <textarea id="custAddress" required></textarea>
+
+      <label for="paymentMethod">Payment method</label>
+      <select id="paymentMethod" required>
+        <option value="">-- Select --</option>
+        <option>Credit / Debit Card</option>
+        <option>UPI</option>
+        <option>Cash on Delivery</option>
+      </select>
+
+      <div style="display:flex;gap:8px">
+        <button type="submit">Confirm Payment</button>
+        <button type="button" id="cancelPayment" style="background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--fg);border-radius:8px;padding:10px;cursor:pointer">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- toast -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- footer -->
+<footer>
+  © 2025 NK E-Commerce Portal — Demo only. Images: Picsum.photos placeholders.
+</footer>
+
+<script>
+/* -------------------------
+   Generate 500+ products (single-file)
+   Uses picsum.photos as reliable image source (no external API keys)
+   Grouped by categories vertically. Detailed payment form included.
+   ------------------------- */
+
+const CATEGORIES = ["Electronics","Fashion","Home Decor","Sports","Beauty","Books","Grocery","Outdoors"];
+const PRODUCTS_TOTAL = 500; // total products
+const PER_CATEGORY = Math.ceil(PRODUCTS_TOTAL / CATEGORIES.length); // ~62-63 each
+
+// small name parts per category for nicer titles
+const prefix = ["Ultra","Pro","Smart","Max","Mini","Eco","Neo","Prime","Deluxe","Active","Classic","Fresh","X"];
+const items = {
+  "Electronics":["Phone","Laptop","Headphones","Camera","Speaker","Tablet","Watch","Router","Monitor"],
+  "Fashion":["Shirt","Jacket","Sneakers","Dress","Jeans","Cap","Sunglasses","Bag"],
+  "Home Decor":["Lamp","Vase","Rug","Cushion","Clock","Painting","Frame"],
+  "Sports":["Football","Cricket Bat","Racket","Dumbbells","Yoga Mat","Helmet"],
+  "Beauty":["Serum","Shampoo","Lotion","Perfume","Facewash"],
+  "Books":["Novel","Cookbook","Guide","Comics","Biography"],
+  "Grocery":["Rice","Pasta","Coffee","Tea","Oil","Spices"],
+  "Outdoors":["Tent","Backpack","Torch","Sleeping Bag","Binoculars"]
+};
+
+// generate products array
+const PRODUCTS = [];
+let id = 5000;
+for (let c=0;c<CATEGORIES.length;c++){
+  const cat = CATEGORIES[c];
+  const pool = items[cat] || ["Item"];
+  for (let i=0;i<PER_CATEGORY;i++){
+    id++;
+    const pr = prefix[(i + c) % prefix.length];
+    const base = pool[(i*3 + c) % pool.length];
+    const title = `${pr} ${base} ${id}`;
+    // price scale by category
+    const basePriceMap = {
+      "Electronics":6000,"Fashion":1500,"Home Decor":1200,"Sports":900,"Beauty":500,"Books":300,"Grocery":200,"Outdoors":1800
+    };
+    const basePrice = basePriceMap[cat] || 800;
+    const price = Math.round(basePrice + (i * 43) % (basePrice * 4));
+    // use picsum with seed to guarantee unique static image
+    const img = `https://picsum.photos/seed/product-${id}/600/420`;
+    PRODUCTS.push({ id, title, category:cat, price, img });
+    if(PRODUCTS.length >= PRODUCTS_TOTAL) break;
+  }
+  if(PRODUCTS.length >= PRODUCTS_TOTAL) break;
+}
+
+/* --- Build UI: category sections and product cards --- */
+const mainContainer = document.getElementById('mainContainer');
+const categoryButtons = document.getElementById('categoryButtons');
+const topNav = document.getElementById('topNav');
+
+// create top nav buttons (Home + categories + About + Contact)
+(function buildTopNav(){
+  const btnHome = createNavButton('Home',()=>document.getElementById('home').scrollIntoView({behavior:'smooth'}));
+  topNav.appendChild(btnHome);
+  CATEGORIES.forEach(cat=>{
+    const btn = document.createElement('button');
+    btn.textContent = cat;
+    btn.onclick = ()=> {
+      const sec = document.getElementById('section-' + cat.replace(/\s+/g,'-'));
+      if(sec) sec.scrollIntoView({behavior:'smooth'});
+    };
+    topNav.appendChild(btn);
+    // also in categoryButtons for quick nav near content
+    const b2 = btn.cloneNode(true);
+    b2.onclick = btn.onclick;
+    categoryButtons.appendChild(b2);
+  });
+  const aboutBtn = createNavButton('About Us',()=>document.getElementById('about').scrollIntoView({behavior:'smooth'}));
+  const contactBtn = createNavButton('Contact Us',()=>document.getElementById('contact').scrollIntoView({behavior:'smooth'}));
+  topNav.appendChild(aboutBtn); topNav.appendChild(contactBtn);
+})();
+function createNavButton(label,fn){
+  const b=document.createElement('button'); b.textContent=label; b.onclick=fn; return b;
+}
+
+// group products by category
+const grouped = {};
+for(const p of PRODUCTS){
+  grouped[p.category] = grouped[p.category] || [];
+  grouped[p.category].push(p);
+}
+
+// render sections
+for(const cat of CATEGORIES){
+  const items = grouped[cat] || [];
+  const sec = document.createElement('section');
+  sec.className = 'category-section';
+  sec.id = 'section-' + cat.replace(/\s+/g,'-');
+  const heading = document.createElement('h2');
+  heading.textContent = `${cat} — ${items.length} items`;
+  sec.appendChild(heading);
+  const grid = document.createElement('div'); grid.className = 'products-grid';
+  // create cards
+  for(const p of items){
+    const card = document.createElement('article'); card.className = 'card';
+    card.innerHTML = `
+      <img src="${p.img}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fallback-${p.id}/600/420'"/>
+      <h3>${escapeHtml(p.title)}</h3>
+      <div class="price">₹${p.price}</div>
+      <div class="actions">
+        <button class="btn btn-buy" data-id="${p.id}">Buy Now</button>
+        <button class="btn btn-add" data-id="${p.id}">Add to Cart</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+  sec.appendChild(grid);
+  mainContainer.appendChild(sec);
+}
+
+/* small helper */
+function escapeHtml(s){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+
+/* =======================
+   Cart & Modal & Handlers
+   ======================= */
+const toast = document.getElementById('toast');
+const buyModal = document.getElementById('buyModal');
+const modalImg = document.getElementById('modalImg');
+const modalTitle = document.getElementById('modalTitle');
+const modalPrice = document.getElementById('modalPrice');
+const closeModal = document.getElementById('closeModal');
+const paymentForm = document.getElementById('paymentForm');
+const cancelPayment = document.getElementById('cancelPayment');
+
+let currentProduct = null;
+let CART = [];
+
+// event delegation for product actions
+mainContainer.addEventListener('click', (e)=>{
+  const buyBtn = e.target.closest('.btn-buy');
+  const addBtn = e.target.closest('.btn-add');
+  if(buyBtn){ const id = Number(buyBtn.dataset.id); openBuyById(id); return; }
+  if(addBtn){ const id = Number(addBtn.dataset.id); addToCartById(id); return; }
+});
+
+function findProductById(id){ return PRODUCTS.find(p=>p.id===id); }
+
+function openBuyById(id){
+  const p = findProductById(id); if(!p) return showToast('Product not found');
+  currentProduct = p;
+  modalImg.src = p.img;
+  modalTitle.textContent = p.title;
+  modalPrice.textContent = `Price: ₹${p.price}`;
+  buyModal.classList.add('open'); buyModal.setAttribute('aria-hidden','false');
+  paymentForm.dataset.product = p.id;
+}
+function closeBuyModal(){ buyModal.classList.remove('open'); buyModal.setAttribute('aria-hidden','true'); paymentForm.reset(); currentProduct=null; }
+closeModal.addEventListener('click', closeBuyModal);
+cancelPayment.addEventListener('click', closeBuyModal);
+buyModal.addEventListener('click', (e)=>{ if(e.target===buyModal) closeBuyModal(); });
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeBuyModal(); });
+
+function addToCartById(id, qty=1){
+  const p = findProductById(Number(id)); if(!p) return showToast('Product not found');
+  const ex = CART.find(x=>x.id===p.id);
+  if(ex) ex.qty += qty; else CART.push({ id:p.id, title:p.title, price:p.price, image:p.img, qty });
+  showToast(`${p.title} added to cart`);
+  // persist simple cart to localStorage
+  localStorage.setItem('nk_cart_v1', JSON.stringify(CART));
+}
+
+/* handle payment form */
+paymentForm.addEventListener('submit', (ev)=>{
+  ev.preventDefault();
+  const name = document.getElementById('custName').value.trim();
+  const email = document.getElementById('custEmail').value.trim();
+  const address = document.getElementById('custAddress').value.trim();
+  const method = document.getElementById('paymentMethod').value;
+  if(!name||!email||!address||!method){ alert('Please fill all payment details'); return; }
+  const prodId = Number(paymentForm.dataset.product);
+  const product = findProductById(prodId);
+  // simulate placing order: add to cart and show success toast
+  if(product) addToCartById(product.id, 1);
+  closeBuyModal();
+  showToast(`Payment successful — ${product ? product.title : 'order'} placed! 🎉`);
+  // optionally show simple alert with order details
+  setTimeout(()=> alert(`Order placed!\n\nCustomer: ${name}\nProduct: ${product ? product.title : ''}\nAmount: ₹${product ? product.price : ''}\nPayment: ${method}`), 250);
+});
+
+/* toast util */
+function showToast(msg){
+  toast.textContent = msg; toast.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=> toast.classList.remove('show'), 2800);
+}
+
+/* restore cart if any */
+(function restoreCart(){
+  try{
+    const s = localStorage.getItem('nk_cart_v1');
+    if(s){ CART = JSON.parse(s); if(CART.length) showToast(`${CART.length} item(s) in cart (restored)`); }
+  }catch(e){}
+})();
+
+/* final log */
+console.log('NK E-Commerce Portal loaded — products:', PRODUCTS.length);
+</script>
+</body>
+</html>
